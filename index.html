@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Logic Design Lab — Online Assessment Portal (30 Marks)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+            background-size: 24px 24px;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .overbar {
+            text-decoration: overline;
+            text-decoration-thickness: 1.5px;
+            display: inline-block;
+            padding-top: 1px;
+        }
+        code.logic {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.88em;
+            border: 1px solid #e2e8f0;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.03); }
+        }
+        .timer-danger {
+            animation: pulse-fast 0.8s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h5v10H4V7zm5 3h3a4 4 0 010 8H9m7-4h4M2 10h2M2 14h2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Digital Logic Design Lab</h1>
+                    <p class="text-xs text-slate-400 font-medium">Online Assessment & Google Docs Auto-Sync Portal • 30 Marks</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-emerald-400 border border-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Google Docs Sync Active
+                </span>
+                <button id="nav-student-btn" onclick="switchView('landing')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">
+                    Student Exam
+                </button>
+                <button id="nav-teacher-btn" onclick="openTeacherAuth()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Teacher Dashboard / Excel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- VIEW 1: STUDENT LANDING -->
+        <section id="view-landing" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-3">
+                        <span>Digital Logic Design Lab</span>
+                        <span>•</span>
+                        <span id="rule-badge-time">50 Seconds / Question</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Digital Logic Design Fundamentals Quiz</h2>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-xl">
+                        Complete all 30 multiple-choice questions covering Number Systems, Logic Gates, Boolean Algebra, Karnaugh Maps, Combinational Circuits, and Sequential Circuits.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Marks</p>
+                            <p class="text-2xl font-extrabold text-indigo-600 mt-1">30</p>
+                            <p class="text-[11px] text-slate-500">1 Mark / Question</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Time / Q</p>
+                            <p id="landing-time-display" class="text-2xl font-extrabold text-emerald-600 mt-1">50s</p>
+                            <p class="text-[11px] text-slate-500">Auto-Advance</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Navigation</p>
+                            <p class="text-lg font-extrabold text-slate-800 mt-1.5">Forward Only</p>
+                            <p class="text-[11px] text-slate-500">No Backtracking</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Record Sync</p>
+                            <p class="text-lg font-extrabold text-slate-800 mt-1.5">Google Docs</p>
+                            <p class="text-[11px] text-slate-500">& Instant Excel</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 mb-6">
+                        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            Important Exam Guidelines
+                        </h3>
+                        <ul class="text-xs sm:text-sm text-amber-900/90 space-y-1.5 list-disc list-inside">
+                            <li>Each question has a strict <strong id="guideline-sec">50-second</strong> countdown timer.</li>
+                            <li>When the timer reaches <strong>00s</strong>, your selected option (if any) is automatically locked and the quiz advances.</li>
+                            <li>You cannot return to previous questions once moved forward.</li>
+                            <li>Upon submission, your marks will automatically be recorded into the Instructor's Google Doc.</li>
+                        </ul>
+                    </div>
+
+                    <form id="student-start-form" onsubmit="handleStartExam(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Student Full Name <span class="text-rose-500">*</span></label>
+                                <input type="text" id="student-name" required placeholder="e.g., Tanvir Ahmed"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="student-id" class="block text-sm font-semibold text-slate-700 mb-1.5">Student ID / Roll No <span class="text-rose-500">*</span></label>
+                                <input type="text" id="student-id" required placeholder="e.g., 2102045"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-sm font-mono-tech bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="student-section" class="block text-sm font-semibold text-slate-700 mb-1.5">Section / Lab Group / Batch <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-section" required placeholder="e.g., Batch 12 — Section A"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-sm bg-white">
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button type="button" onclick="copyExamLink()" class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                                <span>Copy Exam Link for Students</span>
+                            </button>
+
+                            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                                <span>Start 30-Mark Exam Now</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE TIMED EXAM -->
+        <section id="view-exam" class="hidden max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 p-4 sm:p-5 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm font-mono-tech" id="exam-avatar">ID</div>
+                        <div>
+                            <h3 id="exam-student-name" class="font-bold text-slate-900 text-sm sm:text-base leading-tight">Student Name</h3>
+                            <p id="exam-student-meta" class="text-xs text-slate-500 font-mono-tech">ID: 000000 • Sec A</p>
+                        </div>
+                    </div>
+
+                    <div id="timer-box" class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 transition-colors">
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Time Left</div>
+                            <div id="timer-seconds" class="text-xl sm:text-2xl font-extrabold font-mono-tech leading-none">50s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                        <span>Question <span id="q-current-num" class="text-indigo-600 font-bold">1</span> of 30</span>
+                        <span id="q-progress-pct">3% Completed</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 3.33%"></div>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="question-timer-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold font-mono-tech">
+                        Q<span id="q-badge-num">01</span> • 1 Mark
+                    </span>
+                    <span id="q-topic-tag" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">DLD Fundamentals</span>
+                </div>
+
+                <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">Loading question...</h2>
+                <div id="options-container" class="space-y-3"></div>
+
+                <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <p class="text-xs text-slate-500 hidden sm:block">Auto-advances when timer expires.</p>
+                    <button id="next-question-btn" onclick="advanceQuestion(false)" class="w-full sm:w-auto ml-auto px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition">
+                        <span id="next-btn-label">Next Question</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: STUDENT RESULT SCORECARD -->
+        <section id="view-result" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 sm:p-8 text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold" id="res-student-name">Student Name</h2>
+                            <p class="text-emerald-100 text-sm font-mono-tech mt-0.5" id="res-student-meta">ID: 12345 • Section A</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-6 py-4 text-center">
+                            <p class="text-xs uppercase tracking-wider font-bold text-emerald-100">Final Score</p>
+                            <p class="text-3xl sm:text-4xl font-extrabold mt-0.5"><span id="res-score">0</span><span class="text-xl text-emerald-200">/30</span></p>
+                            <p class="text-xs font-semibold text-emerald-100 mt-0.5" id="res-percentage">0%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-bold text-emerald-700 uppercase">Correct</p>
+                            <p id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-bold text-rose-700 uppercase">Incorrect</p>
+                            <p id="res-wrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-bold text-amber-700 uppercase">Timed Out</p>
+                            <p id="res-timeout" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-200">
+                        <button onclick="downloadSingleResultExcel()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+                            Download My Result Excel (.xlsx)
+                        </button>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button onclick="openTeacherAuth()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition">
+                                Teacher Dashboard
+                            </button>
+                            <button onclick="resetForNewStudent()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+                                Next Student
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <h3 class="text-base font-bold text-slate-900 mb-4">Question-by-Question Answer Review</h3>
+                        <div id="answer-review-list" class="space-y-3 max-h-[480px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: TEACHER DASHBOARD -->
+        <section id="view-teacher" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">Instructor Control Panel</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Student Marks & Google Docs Sync</h2>
+                        <p class="text-sm text-slate-500 mt-1">All submissions are sent automatically to your DLD Google Doc and cached locally.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="exportAllResultsExcel()" class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">
+                            Download Excel Sheet (.xlsx)
+                        </button>
+                        <button onclick="exportAllResultsCSV()" class="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+                            Export .CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <label for="apps-script-url-input" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Google Docs Apps Script Web App URL (DLD)</label>
+                        <button type="button" onclick="resetDocUrlToDefault()" class="text-xs font-semibold text-indigo-600 hover:underline">Reset to Default DLD URL</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-tech bg-white focus:border-indigo-500 outline-none">
+                        <button onclick="saveAppsScriptUrl()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
+                            Update Doc URL
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Session Submissions</p>
+                        <p id="stat-total-students" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Class Average</p>
+                        <p id="stat-avg-score" class="text-2xl font-extrabold text-indigo-600 mt-1">0.0 / 30</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Highest Marks</p>
+                        <p id="stat-max-score" class="text-2xl font-extrabold text-emerald-600 mt-1">0 / 30</p>
+                    </div>
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
+                        <label for="teacher-timer-input" class="block text-xs font-bold text-indigo-900 uppercase">Time / Question (Sec)</label>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <input type="number" id="teacher-timer-input" min="10" max="300" value="50"
+                                class="w-20 px-2.5 py-1.5 rounded-lg border border-indigo-300 text-sm font-bold font-mono-tech text-slate-900 bg-white">
+                            <button onclick="updateTimerSetting()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Set</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <input type="text" id="teacher-search" oninput="renderTeacherTable()" placeholder="Search by Student Name, ID, or Section..."
+                        class="w-full sm:w-80 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="copyExamLink()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">Copy Exam Link</button>
+                        <button id="clear-data-btn" onclick="confirmClearSubmissions()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">Clear Local Cache</button>
+                    </div>
+                </div>
+
+                <div class="mt-4 overflow-x-auto border border-slate-200 rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-semibold">#</th>
+                                <th class="py-3.5 px-4 font-semibold">Student ID</th>
+                                <th class="py-3.5 px-4 font-semibold">Student Name</th>
+                                <th class="py-3.5 px-4 font-semibold">Section / Batch</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">Marks (30)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">Percentage</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">Correct / Wrong / Timeout</th>
+                                <th class="py-3.5 px-4 font-semibold">Submitted At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-results-tbody" class="divide-y divide-slate-200 text-sm bg-white">
+                            <tr><td colspan="8" class="py-10 text-center text-slate-400">No submissions cached in this browser yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Teacher PIN Modal -->
+    <div id="teacher-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900">Instructor Access</h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Default PIN: <span class="text-indigo-600 font-semibold">1234</span></p>
+            <form onsubmit="verifyTeacherPin(event)" class="space-y-4">
+                <input type="password" id="teacher-pin-input" maxlength="10" placeholder="Enter PIN (1234)" required
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-mono-tech tracking-widest focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeTeacherModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Unlock Dashboard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Clear Confirmation Modal -->
+    <div id="clear-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-6">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Clear Local Browser Cache?</h3>
+            <p class="text-sm text-slate-600 mb-5">Google Doc records will stay intact.</p>
+            <div class="flex gap-2">
+                <button onclick="document.getElementById('clear-confirm-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                <button onclick="executeClearSubmissions()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Yes, Clear Cache</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
+        Digital Logic Design Lab Online Assessment • 30 Marks • Google Docs Auto-Recording
+    </footer>
+
+    <script>
+        // Put your DLD Google Apps Script Web App URL here (different from Microprocessor!)
+        const DEFAULT_GOOGLE_DOC_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWI9ebk381yWQ-XJUP1gZ99HVnIgSISOv3tCCtJL_6nd7uwPQR-VrW214hAAtFDJyx/exec";
+        const DLD_URL_STORAGE_KEY = "dld_google_doc_url_v2";
+
+        let googleDocScriptUrl = localStorage.getItem(DLD_URL_STORAGE_KEY) || DEFAULT_GOOGLE_DOC_SCRIPT_URL;
+        if (!localStorage.getItem(DLD_URL_STORAGE_KEY) && DEFAULT_GOOGLE_DOC_SCRIPT_URL.startsWith("http")) {
+            localStorage.setItem(DLD_URL_STORAGE_KEY, DEFAULT_GOOGLE_DOC_SCRIPT_URL);
+        }
+
+        const QUIZ_QUESTIONS = [
+            { id: 1, topic: "Number Systems", question: "Convert the binary number <code class='logic'>101101<sub>2</sub></code> into its decimal equivalent.", options: ["43", "45", "47", "53"], correct: "45" },
+            { id: 2, topic: "Number Systems", question: "What is the hexadecimal equivalent of the binary number <code class='logic'>1101 1010<sub>2</sub></code>?", options: ["CA<sub>16</sub>", "D9<sub>16</sub>", "DA<sub>16</sub>", "EA<sub>16</sub>"], correct: "DA<sub>16</sub>" },
+            { id: 3, topic: "Binary Codes", question: "In an 8-bit system, what is the 2's complement representation of <code class='logic'>00101100<sub>2</sub></code>?", options: ["<code class='logic'>11010011<sub>2</sub></code>", "<code class='logic'>11010100<sub>2</sub></code>", "<code class='logic'>11010101<sub>2</sub></code>", "<code class='logic'>00101101<sub>2</sub></code>"], correct: "<code class='logic'>11010100<sub>2</sub></code>" },
+            { id: 4, topic: "Binary Codes", question: "Which binary code has the property that any two consecutive numbers differ in only a single bit position?", options: ["BCD (8421) Code", "Excess-3 Code", "Gray Code", "ASCII Code"], correct: "Gray Code" },
+            { id: 5, topic: "Binary Codes", question: "In BCD, how many bits are required to represent the two-digit decimal number <code class='logic'>79<sub>10</sub></code>?", options: ["4 bits", "7 bits", "8 bits", "16 bits"], correct: "8 bits" },
+            { id: 6, topic: "Logic Gates", question: "Which two logic gates are called <strong>Universal Gates</strong>?", options: ["AND and OR", "XOR and XNOR", "NAND and NOR", "NOT and Buffer"], correct: "NAND and NOR" },
+            { id: 7, topic: "Logic Gates", question: "The output of a 2-input <strong>XOR</strong> gate is HIGH (<code class='logic'>1</code>) if and only if:", options: ["Both inputs are 1", "Both inputs are 0", "The two inputs are different", "Both inputs are identical"], correct: "The two inputs are different" },
+            { id: 8, topic: "Logic Gates", question: "By De Morgan's First Theorem, <code class='logic'><span class='overbar'>A · B</span></code> equals:", options: ["<code class='logic'><span class='overbar'>A</span> · <span class='overbar'>B</span></code>", "<code class='logic'><span class='overbar'>A</span> + <span class='overbar'>B</span></code>", "<code class='logic'>A + B</code>", "<code class='logic'>A ⊕ B</code>"], correct: "<code class='logic'><span class='overbar'>A</span> + <span class='overbar'>B</span></code>" },
+            { id: 9, topic: "Logic Gates", question: "A 2-input <strong>NOR</strong> gate with both inputs tied together acts as:", options: ["AND gate", "OR gate", "NOT gate (Inverter)", "XOR gate"], correct: "NOT gate (Inverter)" },
+            { id: 10, topic: "Digital ICs (TTL)", question: "Which 74-series IC is a Quad 2-input <strong>NAND</strong> gate?", options: ["IC 7400", "IC 7404", "IC 7408", "IC 7432"], correct: "IC 7400" },
+            { id: 11, topic: "Digital ICs (TTL)", question: "Which 74-series IC is a Hex Inverter (six <strong>NOT</strong> gates)?", options: ["IC 7402", "IC 7404", "IC 7408", "IC 7486"], correct: "IC 7404" },
+            { id: 12, topic: "Boolean Algebra", question: "Simplify: <code class='logic'>F = A + A·B</code>", options: ["B", "A", "A + B", "A·B"], correct: "A" },
+            { id: 13, topic: "Boolean Algebra", question: "Simplify: <code class='logic'>F = (A + B)(A + <span class='overbar'>B</span>)</code>", options: ["B", "<span class='overbar'>B</span>", "A", "1"], correct: "A" },
+            { id: 14, topic: "Boolean Algebra", question: "In Boolean algebra, <code class='logic'>A ⊕ A</code> equals:", options: ["1", "A", "<span class='overbar'>A</span>", "0"], correct: "0" },
+            { id: 15, topic: "Karnaugh Maps", question: "How many cells are in a 4-variable K-map?", options: ["4 cells", "8 cells", "16 cells", "32 cells"], correct: "16 cells" },
+            { id: 16, topic: "Karnaugh Maps", question: "In a 4-variable K-map, grouping an octet (8 adjacent <code class='logic'>1</code>s) eliminates how many variables?", options: ["1 variable", "2 variables", "3 variables", "4 variables"], correct: "3 variables" },
+            { id: 17, topic: "Karnaugh Maps", question: "How are <strong>Don't-Care</strong> conditions (<code class='logic'>X</code>) treated in K-map grouping?", options: ["Always included", "Used as 1 only if they make larger groups, else 0", "Always 0", "Invert the output"], correct: "Used as 1 only if they make larger groups, else 0" },
+            { id: 18, topic: "Combinational Circuits", question: "A <strong>Half Adder</strong> has outputs:", options: ["Sum = A·B, Carry = A ⊕ B", "Sum = A ⊕ B, Carry = A·B", "Sum = A + B, Carry = A·B", "Sum = A ⊕ B, Carry = A + B"], correct: "Sum = A ⊕ B, Carry = A·B" },
+            { id: 19, topic: "Combinational Circuits", question: "How many Half Adders and OR gates form one <strong>Full Adder</strong>?", options: ["1 HA + 1 OR", "2 HA + 1 OR", "2 HA + 2 OR", "3 HA + 1 AND"], correct: "2 HA + 1 OR" },
+            { id: 20, topic: "Combinational Circuits", question: "How many select lines does an <code class='logic'>8 × 1</code> MUX need?", options: ["2", "3", "4", "8"], correct: "3" },
+            { id: 21, topic: "Combinational Circuits", question: "What does a <strong>Demultiplexer (DEMUX)</strong> do?", options: ["Many-to-one selection", "One-to-many routing based on select lines", "BCD to 7-segment conversion", "Binary addition"], correct: "One-to-many routing based on select lines" },
+            { id: 22, topic: "Combinational Circuits", question: "How many outputs does a <code class='logic'>3-to-8</code> Decoder have?", options: ["3", "6", "8", "16"], correct: "8" },
+            { id: 23, topic: "Combinational Circuits", question: "Key advantage of a <strong>Priority Encoder</strong>:", options: ["No power needed", "Encodes highest-priority active input if multiple are active", "Analog output", "Permanent memory"], correct: "Encodes highest-priority active input if multiple are active" },
+            { id: 24, topic: "Sequential Circuits", question: "Main difference between a <strong>Latch</strong> and a <strong>Flip-Flop</strong>:", options: ["Latch is level-triggered; Flip-Flop is edge-triggered", "Latch has no memory", "Latch uses only XOR", "No difference"], correct: "Latch is level-triggered; Flip-Flop is edge-triggered" },
+            { id: 25, topic: "Flip-Flops", question: "Invalid state in an active-HIGH <strong>S-R Flip-Flop</strong>:", options: ["<code class='logic'>S=0, R=0</code>", "<code class='logic'>S=0, R=1</code>", "<code class='logic'>S=1, R=0</code>", "<code class='logic'>S=1, R=1</code>"], correct: "<code class='logic'>S=1, R=1</code>" },
+            { id: 26, topic: "Flip-Flops", question: "In a <strong>J-K Flip-Flop</strong>, when <code class='logic'>J=1, K=1</code> on active clock edge:", options: ["No change", "Reset (0)", "Set (1)", "Toggle (<span class='overbar'>Q</span>)"], correct: "Toggle (<span class='overbar'>Q</span>)" },
+            { id: 27, topic: "Flip-Flops", question: "Which flip-flop acts as a single-bit delay element (<code class='logic'>Q<sub>next</sub> = D</code>)?", options: ["S-R", "J-K", "D Flip-Flop", "T Flip-Flop"], correct: "D Flip-Flop" },
+            { id: 28, topic: "Counters & Registers", question: "How many flip-flops are required for a <strong>MOD-16</strong> counter?", options: ["2", "3", "4", "16"], correct: "4" },
+            { id: 29, topic: "Counters & Registers", question: "Clock <code class='logic'>16 kHz</code> into a 4-bit ripple counter gives <code class='logic'>Q<sub>3</sub></code> frequency:", options: ["8 kHz", "4 kHz", "2 kHz", "1 kHz"], correct: "1 kHz" },
+            { id: 30, topic: "Counters & Registers", question: "Clock pulses to shift a 4-bit word into a 4-bit <strong>SISO</strong> register:", options: ["1", "2", "4", "8"], correct: "4" }
+        ];
+
+        let secondsPerQuestion = parseInt(localStorage.getItem('dld_sec_per_q') || '50', 10);
+        let currentQuestionIndex = 0;
+        let timeLeft = secondsPerQuestion;
+        let timerInterval = null;
+        let selectedOption = null;
+        let studentProfile = { name: '', id: '', section: '' };
+        let examResponses = [];
+        let lastCompletedResult = null;
+        let allSubmissions = JSON.parse(localStorage.getItem('dld_submissions') || '[]');
+
+        function stripHtml(htmlStr) {
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlStr;
+            return temp.textContent || temp.innerText || '';
+        }
+
+        function syncTimerLabels() {
+            document.getElementById('rule-badge-time').textContent = `${secondsPerQuestion} Seconds / Question`;
+            document.getElementById('landing-time-display').textContent = `${secondsPerQuestion}s`;
+            document.getElementById('guideline-sec').textContent = `${secondsPerQuestion}-second`;
+            const teacherInput = document.getElementById('teacher-timer-input');
+            if (teacherInput) teacherInput.value = secondsPerQuestion;
+        }
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 text-white border-slate-700',
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                error: 'bg-rose-700 text-white border-rose-600'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
+        };
+
+        window.copyExamLink = function() {
+            const url = window.location.href;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(() => showToast("Exam link copied!", "success")).catch(() => {});
+            }
+        };
+
+        window.switchView = function(viewName) {
+            ['landing', 'exam', 'result', 'teacher'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+        };
+
+        window.handleStartExam = function(e) {
+            e.preventDefault();
+            studentProfile = {
+                name: document.getElementById('student-name').value.trim(),
+                id: document.getElementById('student-id').value.trim(),
+                section: document.getElementById('student-section').value.trim()
+            };
+            currentQuestionIndex = 0;
+            examResponses = [];
+            selectedOption = null;
+            document.getElementById('exam-student-name').textContent = studentProfile.name;
+            document.getElementById('exam-student-meta').textContent = `ID: ${studentProfile.id} • ${studentProfile.section}`;
+            document.getElementById('exam-avatar').textContent = studentProfile.id.slice(-3).toUpperCase();
+            switchView('exam');
+            loadQuestion(0);
+        };
+
+        function loadQuestion(index) {
+            clearInterval(timerInterval);
+            selectedOption = null;
+            const q = QUIZ_QUESTIONS[index];
+            const qNum = index + 1;
+            document.getElementById('q-current-num').textContent = qNum;
+            document.getElementById('q-badge-num').textContent = String(qNum).padStart(2, '0');
+            document.getElementById('q-topic-tag').textContent = q.topic;
+            const pct = Math.round((qNum / QUIZ_QUESTIONS.length) * 100);
+            document.getElementById('q-progress-pct').textContent = `${pct}%`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+            document.getElementById('next-btn-label').textContent = index === QUIZ_QUESTIONS.length - 1 ? "Submit Final Exam" : "Next Question";
+            document.getElementById('question-text').innerHTML = `${qNum}. ${q.question}`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 transition flex items-center gap-3.5';
+                btn.onclick = () => selectOption(btn, opt);
+                btn.innerHTML = `<span class="opt-letter w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center font-mono-tech">${letters[optIdx]}</span><span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>`;
+                container.appendChild(btn);
+            });
+            startQuestionTimer();
+        }
+
+        function selectOption(clickedBtn, optionValue) {
+            selectedOption = optionValue;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50/80');
+                btn.classList.add('border-slate-200');
+                btn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center font-mono-tech';
+            });
+            clickedBtn.classList.remove('border-slate-200');
+            clickedBtn.classList.add('border-indigo-600', 'bg-indigo-50/80');
+            clickedBtn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center font-mono-tech';
+        }
+
+        function startQuestionTimer() {
+            timeLeft = secondsPerQuestion;
+            updateTimerUI();
+            const bar = document.getElementById('question-timer-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+            bar.className = 'h-full bg-emerald-500 rounded-full';
+            void bar.offsetWidth;
+            bar.style.transition = `width ${secondsPerQuestion}s linear`;
+            bar.style.width = '0%';
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    advanceQuestion(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerBox = document.getElementById('timer-box');
+            document.getElementById('timer-seconds').textContent = `${Math.max(0, timeLeft)}s`;
+            if (timeLeft <= 10) timerBox.className = 'flex items-center gap-3 px-4 py-2 rounded-2xl bg-rose-50 border border-rose-300 text-rose-700 timer-danger';
+            else if (timeLeft <= 15) timerBox.className = 'flex items-center gap-3 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-300 text-amber-700';
+            else timerBox.className = 'flex items-center gap-3 px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700';
+        }
+
+        window.advanceQuestion = function(isTimeout = false) {
+            clearInterval(timerInterval);
+            const q = QUIZ_QUESTIONS[currentQuestionIndex];
+            const isCorrect = selectedOption !== null && selectedOption === q.correct;
+            examResponses.push({
+                qId: q.id, question: q.question, selected: selectedOption,
+                correct: q.correct, isCorrect, timedOut: isTimeout && selectedOption === null
+            });
+            if (currentQuestionIndex < QUIZ_QUESTIONS.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                finishAndSubmitExam();
+            }
+        };
+
+        async function finishAndSubmitExam() {
+            const totalQuestions = QUIZ_QUESTIONS.length;
+            const correctCount = examResponses.filter(r => r.isCorrect).length;
+            const timeoutCount = examResponses.filter(r => r.timedOut).length;
+            const wrongCount = totalQuestions - correctCount - timeoutCount;
+            const percentage = Number(((correctCount / totalQuestions) * 100).toFixed(1));
+            const now = new Date();
+            const submittedAtStr = now.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const resultRecord = {
+                examTitle: "Digital Logic Design Lab Fundamentals (30 Marks)",
+                studentId: studentProfile.id,
+                studentName: studentProfile.name,
+                section: studentProfile.section,
+                score: correctCount,
+                totalMarks: totalQuestions,
+                percentage,
+                correctCount,
+                wrongCount,
+                timeoutCount,
+                submittedAt: submittedAtStr,
+                submittedAtMs: now.getTime()
+            };
+
+            lastCompletedResult = resultRecord;
+            allSubmissions.unshift(resultRecord);
+            localStorage.setItem('dld_submissions', JSON.stringify(allSubmissions));
+
+            if (googleDocScriptUrl && googleDocScriptUrl.startsWith("http")) {
+                try {
+                    await fetch(googleDocScriptUrl, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(resultRecord)
+                    });
+                    showToast("Result sent to DLD Google Doc!", "success");
+                } catch (err) {
+                    console.error("Google Doc sync failed:", err);
+                    showToast("Sync error! Download your Excel scorecard.", "warning");
+                }
+            }
+
+            renderStudentScorecard(resultRecord);
+            switchView('result');
+        }
+
+        function renderStudentScorecard(record) {
+            document.getElementById('res-student-name').textContent = record.studentName;
+            document.getElementById('res-student-meta').textContent = `ID: ${record.studentId} • ${record.section}`;
+            document.getElementById('res-score').textContent = record.score;
+            document.getElementById('res-percentage').textContent = `${record.percentage}% Marks`;
+            document.getElementById('res-correct').textContent = record.correctCount;
+            document.getElementById('res-wrong').textContent = record.wrongCount;
+            document.getElementById('res-timeout').textContent = record.timeoutCount;
+            const reviewList = document.getElementById('answer-review-list');
+            reviewList.innerHTML = examResponses.map((item, idx) => `
+                <div class="p-4 rounded-2xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/50'}">
+                    <div class="text-xs font-bold text-slate-500 font-mono-tech mb-1">Question ${idx + 1} • ${item.isCorrect ? '+1 Mark' : '0 Mark'}</div>
+                    <p class="text-sm font-semibold text-slate-900 mb-2">${item.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="p-2 rounded-lg bg-white border">Your Answer: <strong>${item.selected || 'Unanswered'}</strong></div>
+                        <div class="p-2 rounded-lg bg-white border border-emerald-200">Correct: <strong class="text-emerald-700">${item.correct}</strong></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.resetForNewStudent = function() { document.getElementById('student-start-form').reset(); switchView('landing'); };
+        window.openTeacherAuth = function() { document.getElementById('teacher-pin-input').value = ''; document.getElementById('teacher-pin-modal').classList.remove('hidden'); };
+        window.closeTeacherModal = function() { document.getElementById('teacher-pin-modal').classList.add('hidden'); };
+        window.verifyTeacherPin = function(e) {
+            e.preventDefault();
+            if (document.getElementById('teacher-pin-input').value.trim() === '1234') {
+                closeTeacherModal();
+                document.getElementById('apps-script-url-input').value = googleDocScriptUrl;
+                renderTeacherTable();
+                switchView('teacher');
+            } else showToast("Incorrect PIN (Default: 1234).", "error");
+        };
+        window.saveAppsScriptUrl = function() {
+            const url = document.getElementById('apps-script-url-input').value.trim();
+            if (!url.startsWith('http')) return showToast("Enter a valid /exec URL.", "warning");
+            googleDocScriptUrl = url;
+            localStorage.setItem(DLD_URL_STORAGE_KEY, url);
+            showToast("DLD Doc URL updated!", "success");
+        };
+        window.resetDocUrlToDefault = function() {
+            googleDocScriptUrl = DEFAULT_GOOGLE_DOC_SCRIPT_URL;
+            localStorage.setItem(DLD_URL_STORAGE_KEY, DEFAULT_GOOGLE_DOC_SCRIPT_URL);
+            document.getElementById('apps-script-url-input').value = DEFAULT_GOOGLE_DOC_SCRIPT_URL;
+            showToast("Reset to default DLD URL.", "info");
+        };
+        window.updateTimerSetting = function() {
+            const val = parseInt(document.getElementById('teacher-timer-input').value, 10);
+            if (isNaN(val) || val < 10 || val > 300) return showToast("Enter 10–300 seconds.", "warning");
+            secondsPerQuestion = val;
+            localStorage.setItem('dld_sec_per_q', String(val));
+            syncTimerLabels();
+            showToast(`Timer updated to ${val}s!`, "success");
+        };
+        window.renderTeacherTable = function() {
+            const tbody = document.getElementById('teacher-results-tbody');
+            const q = (document.getElementById('teacher-search')?.value || '').toLowerCase().trim();
+            const filtered = allSubmissions.filter(s => (s.studentName || '').toLowerCase().includes(q) || (s.studentId || '').toLowerCase().includes(q) || (s.section || '').toLowerCase().includes(q));
+            document.getElementById('stat-total-students').textContent = allSubmissions.length;
+            if (allSubmissions.length > 0) {
+                const avg = allSubmissions.reduce((a, b) => a + (b.score || 0), 0) / allSubmissions.length;
+                const max = Math.max(...allSubmissions.map(b => b.score || 0));
+                document.getElementById('stat-avg-score').textContent = `${avg.toFixed(1)} / 30`;
+                document.getElementById('stat-max-score').textContent = `${max} / 30`;
+            }
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">No submissions cached in this browser yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map((row, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-4 font-mono-tech text-xs">${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-mono-tech font-bold">${row.studentId}</td>
+                    <td class="py-3.5 px-4 font-semibold">${row.studentName}</td>
+                    <td class="py-3.5 px-4">${row.section}</td>
+                    <td class="py-3.5 px-4 text-center font-mono-tech font-bold">${row.score} / 30</td>
+                    <td class="py-3.5 px-4 text-center">${row.percentage}%</td>
+                    <td class="py-3.5 px-4 text-center font-mono-tech text-xs">${row.correctCount}C / ${row.wrongCount}W / ${row.timeoutCount}T</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${row.submittedAt}</td>
+                </tr>
+            `).join('');
+        };
+        window.exportAllResultsExcel = function() {
+            if (!allSubmissions.length) return showToast("No records to export.", "warning");
+            const ws = XLSX.utils.json_to_sheet(allSubmissions.map((s, i) => ({ SL: i + 1, "Student ID": s.studentId, "Student Name": s.studentName, Section: s.section, Marks: s.score, Total: 30, "%": s.percentage, Correct: s.correctCount, Wrong: s.wrongCount, Timeout: s.timeoutCount, Submitted: s.submittedAt })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "DLD_Marks_30");
+            XLSX.writeFile(wb, "DLD_Quiz_Results_30Marks.xlsx");
+        };
+        window.downloadSingleResultExcel = function() {
+            if (!lastCompletedResult) return;
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([lastCompletedResult]), "Summary");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(examResponses.map((r, i) => ({ "Q#": i + 1, Question: stripHtml(r.question), Answer: stripHtml(r.selected || "Unanswered"), Correct: stripHtml(r.correct), Marks: r.isCorrect ? 1 : 0 }))), "Answers");
+            XLSX.writeFile(wb, `DLD_Quiz_${lastCompletedResult.studentId}.xlsx`);
+        };
+        window.exportAllResultsCSV = function() {
+            if (!allSubmissions.length) return showToast("No records to export.", "warning");
+            const lines = ["SL,ID,Name,Section,Marks,Percentage,Submitted", ...allSubmissions.map((s, i) => `${i + 1},"${s.studentId}","${s.studentName}","${s.section}",${s.score},${s.percentage},"${s.submittedAt}"`)];
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+            a.download = "DLD_Quiz_Results_30Marks.csv";
+            a.click();
+        };
+        window.confirmClearSubmissions = function() { document.getElementById('clear-confirm-modal').classList.remove('hidden'); };
+        window.executeClearSubmissions = function() {
+            document.getElementById('clear-confirm-modal').classList.add('hidden');
+            allSubmissions = [];
+            localStorage.removeItem('dld_submissions');
+            renderTeacherTable();
+        };
+        window.addEventListener('DOMContentLoaded', syncTimerLabels);
+    </script>
+</body>
+</html>
